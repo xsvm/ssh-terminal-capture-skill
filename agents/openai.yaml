@@ -1,0 +1,4 @@
+interface:
+  display_name: "SSH Terminal Capture"
+  short_description: "通过SSH执行命令并渲染终端结果图"
+  default_prompt: "Use $ssh-terminal-capture to execute remote SSH commands and render the important terminal transcript as an image."

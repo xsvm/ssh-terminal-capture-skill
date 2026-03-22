@@ -1,0 +1,25 @@
+{
+  "render": {
+    "path": "../artifacts/linux-basic-lab.png",
+    "include_exit_code": false
+  },
+  "transcript_path": "../artifacts/linux-basic-lab.json",
+  "commands": [
+    {
+      "command": "pwd",
+      "include_in_image": false
+    },
+    {
+      "command": "ls logs/",
+      "include_in_image": true
+    },
+    {
+      "command": "rm -r logs/2024",
+      "include_in_image": true
+    },
+    {
+      "command": "ls logs/",
+      "include_in_image": true
+    }
+  ]
+}

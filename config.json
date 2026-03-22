@@ -1,0 +1,18 @@
+{
+  "connection": {
+    "host": "203.0.113.10",
+    "port": 22,
+    "user": "demo-user",
+    "password_env": "SSH_PASSWORD",
+    "cwd": "/home/demo-user",
+    "timeout": 10
+  },
+  "render": {
+    "path": "artifacts/terminal-output.png",
+    "font_size": 18,
+    "padding": 24,
+    "max_output_lines": 60,
+    "include_exit_code": false
+  },
+  "transcript_path": "artifacts/terminal-output.json"
+}
