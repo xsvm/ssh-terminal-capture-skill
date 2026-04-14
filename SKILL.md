@@ -77,6 +77,9 @@ These points were learned from repeated experiment-report generation and should 
 10. Always inspect both transcript and image after generation.
    - First verify that the transcript commands match the handout wording and actually succeeded.
    - Then verify the image for overlap, truncation, incorrect wrapping, or hidden setup leakage.
+11. For non-ASCII output such as Chinese, Japanese, or Korean, verify the rendered PNG itself, not only the transcript.
+   - The transcript may contain correct UTF-8 text while the image shows tofu boxes or garbled characters if the renderer selected a Latin-only font.
+   - Prefer CJK-capable fonts before terminal monospace fonts, and measure PNG layout using real pixel width rather than display-cell width.
 
 ## Config File
 

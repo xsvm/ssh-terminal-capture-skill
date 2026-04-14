@@ -329,7 +329,8 @@ def render_svg(lines: list[RenderLine], font_size: int, padding: int, output_pat
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         f'<rect width="{width}" height="{height}" fill="{BACKGROUND_COLOR}" rx="14" ry="14"/>',
         (
-            f'<style>text {{ font-family: "Cascadia Code", "JetBrains Mono", '
+            f'<style>text {{ font-family: "Microsoft YaHei UI", "Microsoft YaHei", '
+            f'"DengXian", "SimHei", "Cascadia Code", "JetBrains Mono", '
             f'"SFMono-Regular", Consolas, monospace; font-size: {font_size}px; }}</style>'
         ),
     ]
@@ -357,6 +358,12 @@ def locate_font(font_size: int) -> Any:
         return None
 
     candidates = [
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/msyhbd.ttc",
+        "C:/Windows/Fonts/Deng.ttf",
+        "C:/Windows/Fonts/Dengb.ttf",
+        "C:/Windows/Fonts/simhei.ttf",
+        "C:/Windows/Fonts/simsun.ttc",
         "C:/Windows/Fonts/consola.ttf",
         "C:/Windows/Fonts/CascadiaMono.ttf",
         "C:/Windows/Fonts/lucon.ttf",
@@ -367,27 +374,34 @@ def locate_font(font_size: int) -> Any:
     return ImageFont.load_default()
 
 
+def measure_text(draw: Any, text: str, font: Any) -> tuple[int, int]:
+    if not text:
+        return 0, 0
+    bbox = draw.textbbox((0, 0), text, font=font)
+    return max(0, bbox[2] - bbox[0]), max(0, bbox[3] - bbox[1])
+
+
 def render_png(lines: list[RenderLine], font_size: int, padding: int, output_path: Path) -> None:
     if Image is None or ImageDraw is None or ImageFont is None:
         render_png_with_powershell(lines, font_size, padding, output_path)
         return
 
     font = locate_font(font_size)
-    sample_text = "M"
+    sample_text = "Ag中文"
     probe_image = Image.new("RGB", (10, 10))
     probe_draw = ImageDraw.Draw(probe_image)
-    bbox = probe_draw.textbbox((0, 0), sample_text, font=font)
-    char_width = max(1, bbox[2] - bbox[0])
-    line_height = max(font_size + 8, bbox[3] - bbox[1] + 8)
-    max_chars = max(
-        20,
-        max(
-            sum(text_display_width(segment.text) for segment in line.segments)
-            for line in lines or [RenderLine([Segment("", STDOUT_COLOR)])]
-        ),
-    )
+    _, sample_height = measure_text(probe_draw, sample_text, font)
+    line_height = max(font_size + 8, sample_height + 10)
 
-    width = max(800, max_chars * char_width + padding * 2 + RIGHT_SAFE_PADDING)
+    max_line_width = 0
+    for line in lines or [RenderLine([Segment("", STDOUT_COLOR)])]:
+        line_width = 0
+        for segment in line.segments:
+            segment_width, _ = measure_text(probe_draw, segment.text, font)
+            line_width += segment_width
+        max_line_width = max(max_line_width, line_width)
+
+    width = max(800, max_line_width + padding * 2 + RIGHT_SAFE_PADDING)
     height = line_height * max(len(lines), 1) + padding * 2
     image = Image.new("RGB", (width, height), BACKGROUND_COLOR)
     draw = ImageDraw.Draw(image)
@@ -397,7 +411,8 @@ def render_png(lines: list[RenderLine], font_size: int, padding: int, output_pat
         x = padding
         for segment in line.segments:
             draw.text((x, y), segment.text, font=font, fill=segment.color)
-            x += text_display_width(segment.text) * char_width
+            segment_width, _ = measure_text(draw, segment.text, font)
+            x += segment_width
         y += line_height
 
     image.save(output_path)
@@ -445,7 +460,7 @@ $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearType
 $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
 $graphics.Clear([System.Drawing.ColorTranslator]::FromHtml($payload.background))
 
-$fontNames = @("Cascadia Mono", "Consolas", "Lucida Console")
+$fontNames = @("Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", "NSimSun", "Cascadia Mono", "Consolas", "Lucida Console")
 $font = $null
 foreach ($name in $fontNames) {
   try {
